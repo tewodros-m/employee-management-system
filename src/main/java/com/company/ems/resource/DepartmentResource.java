@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.department.CreateDepartmentRequest;
 import com.company.ems.dto.department.DepartmentResponse;
+import com.company.ems.dto.department.UpdateDepartmentRequest;
 import com.company.ems.service.DepartmentService;
 
 import jakarta.inject.Inject;
@@ -13,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -53,4 +55,11 @@ public class DepartmentResource {
         return departmentService.getAll();
 
     }
+
+    @PUT
+    @Path("/{id}")
+    public ApiResponse<DepartmentResponse> update(@PathParam("id") UUID id, @Valid UpdateDepartmentRequest request) {
+        return departmentService.update(id, request);
+    }
+
 }

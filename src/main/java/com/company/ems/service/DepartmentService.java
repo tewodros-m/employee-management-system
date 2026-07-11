@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.department.CreateDepartmentRequest;
 import com.company.ems.dto.department.DepartmentResponse;
+import com.company.ems.dto.department.UpdateDepartmentRequest;
 import com.company.ems.entity.Department;
 import com.company.ems.exception.ConflictException;
 import com.company.ems.exception.ResourceNotFoundException;
@@ -20,56 +21,86 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class DepartmentService {
 
-    private final DepartmentRepository repository;
-    private final DepartmentMapper mapper;
+        private final DepartmentRepository repository;
+        private final DepartmentMapper mapper;
 
-    @Inject
-    public DepartmentService(DepartmentRepository repository, DepartmentMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
-    }
-
-    @Transactional
-    public DepartmentResponse create(CreateDepartmentRequest request) {
-
-        if (repository.findByName(request.name()).isPresent()) {
-            throw new ConflictException("Department with name '%s' already exists".formatted(request.name()));
+        @Inject
+        public DepartmentService(DepartmentRepository repository, DepartmentMapper mapper) {
+                this.repository = repository;
+                this.mapper = mapper;
         }
 
-        Department department = new Department(request.name(), request.description());
-        repository.persist(department);
+        @Transactional
+        public DepartmentResponse create(CreateDepartmentRequest request) {
 
-        return mapper.toResponse(department);
-    }
+                if (repository.findByName(request.name()).isPresent()) {
+                        throw new ConflictException(
+                                        "Department with name '%s' already exists".formatted(request.name()));
+                }
 
-    public ApiResponse<DepartmentResponse> getById(UUID id) {
+                Department department = new Department(request.name(), request.description());
+                repository.persist(department);
 
-        Department department = repository
-                .findByIdOptional(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Department not found"));
+                return mapper.toResponse(department);
+        }
 
-        return new ApiResponse<>(
-                true,
-                "Department retrieved successfully",
-                mapper.toResponse(department),
-                LocalDateTime.now());
+        public ApiResponse<DepartmentResponse> getById(UUID id) {
 
-    }
+                Department department = repository
+                                .findByIdOptional(id)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Department not found"));
 
-    public ApiResponse<List<DepartmentResponse>> getAll() {
+                return new ApiResponse<>(
+                                true,
+                                "Department retrieved successfully",
+                                mapper.toResponse(department),
+                                LocalDateTime.now());
 
-        List<DepartmentResponse> departments = repository.findAll()
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
+        }
 
-        return new ApiResponse<>(
-                true,
-                "Departments retrieved successfully",
-                departments,
-                LocalDateTime.now());
+        public ApiResponse<List<DepartmentResponse>> getAll() {
 
-    }
+                List<DepartmentResponse> departments = repository.findAll()
+                                .stream()
+                                .map(mapper::toResponse)
+                                .toList();
+
+                return new ApiResponse<>(
+                                true,
+                                "Departments retrieved successfully",
+                                departments,
+                                LocalDateTime.now());
+
+        }
+
+        @Transactional
+        public ApiResponse<DepartmentResponse> update(
+                        UUID id,
+                        UpdateDepartmentRequest request) {
+
+                Department department = repository
+                                .findByIdOptional(id)
+                                .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
+
+                repository.findByName(request.name())
+                                .ifPresent(existing -> {
+                                        if (!existing.getId().equals(id)) {
+                                                throw new ConflictException(
+                                                                "Department with name '%s' already exists"
+                                                                                .formatted(request.name()));
+                                        }
+                                });
+
+                department.update(
+                                request.name(),
+                                request.description());
+
+                return new ApiResponse<>(
+                                true,
+                                "Department updated successfully",
+                                mapper.toResponse(department),
+                                LocalDateTime.now());
+        }
 
 }
