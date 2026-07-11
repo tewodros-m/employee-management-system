@@ -7,9 +7,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class DepartmentMapper {
-    
-    public DepartmentResponse toResponse(Department department){
-        return new DepartmentResponse(department.getId(), department.getName(), department.getDescription(), department.getCreatedAt(), department.getUpdatedAt());
+
+    public DepartmentResponse toResponse(Department department) {
+        return new DepartmentResponse(department.getId(), department.getName(), department.getDescription(),
+                department.getCreatedAt(), department.getUpdatedAt());
     }
-    
+
 }

@@ -7,24 +7,21 @@ import jakarta.ws.rs.ext.Provider;
 import java.time.LocalDateTime;
 
 @Provider
-public class ConflictExceptionMapper 
-        implements ExceptionMapper<ConflictException> {
+public class ConflictExceptionMapper
+                implements ExceptionMapper<ConflictException> {
 
+        @Override
+        public Response toResponse(ConflictException exception) {
 
-    @Override
-    public Response toResponse(ConflictException exception) {
+                ErrorResponse response = new ErrorResponse(
+                                false,
+                                exception.getMessage(),
+                                null,
+                                LocalDateTime.now());
 
-        ErrorResponse response = new ErrorResponse(
-                false,
-                exception.getMessage(),
-                null,
-                LocalDateTime.now()
-        );
-
-
-        return Response
-                .status(Response.Status.CONFLICT)
-                .entity(response)
-                .build();
-    }
+                return Response
+                                .status(Response.Status.CONFLICT)
+                                .entity(response)
+                                .build();
+        }
 }

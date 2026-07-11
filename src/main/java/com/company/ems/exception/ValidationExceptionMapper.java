@@ -9,38 +9,29 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Provider
-public class ValidationExceptionMapper 
-        implements ExceptionMapper<ConstraintViolationException> {
+public class ValidationExceptionMapper
+                implements ExceptionMapper<ConstraintViolationException> {
 
+        @Override
+        public Response toResponse(
+                        ConstraintViolationException exception) {
 
-    @Override
-    public Response toResponse(
-            ConstraintViolationException exception
-    ) {
+                List<ValidationError> errors = exception.getConstraintViolations()
+                                .stream()
+                                .map(error -> new ValidationError(
+                                                error.getPropertyPath().toString(),
+                                                error.getMessage()))
+                                .toList();
 
-        List<ValidationError> errors =
-                exception.getConstraintViolations()
-                        .stream()
-                        .map(error ->
-                                new ValidationError(
-                                        error.getPropertyPath().toString(),
-                                        error.getMessage()
-                                )
-                        )
-                        .toList();
+                ErrorResponse response = new ErrorResponse(
+                                false,
+                                "Validation failed",
+                                errors,
+                                LocalDateTime.now());
 
-
-        ErrorResponse response = new ErrorResponse(
-                false,
-                "Validation failed",
-                errors,
-                LocalDateTime.now()
-        );
-
-
-        return Response
-                .status(Response.Status.BAD_REQUEST)
-                .entity(response)
-                .build();
-    }
+                return Response
+                                .status(Response.Status.BAD_REQUEST)
+                                .entity(response)
+                                .build();
+        }
 }

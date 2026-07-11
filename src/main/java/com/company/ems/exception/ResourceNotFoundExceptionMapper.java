@@ -7,23 +7,21 @@ import jakarta.ws.rs.ext.Provider;
 import java.time.LocalDateTime;
 
 @Provider
-public class ResourceNotFoundExceptionMapper 
-        implements ExceptionMapper<ResourceNotFoundException> {
+public class ResourceNotFoundExceptionMapper
+                implements ExceptionMapper<ResourceNotFoundException> {
 
+        @Override
+        public Response toResponse(ResourceNotFoundException exception) {
 
-    @Override
-    public Response toResponse(ResourceNotFoundException exception) {
+                ErrorResponse response = new ErrorResponse(
+                                false,
+                                exception.getMessage(),
+                                null,
+                                LocalDateTime.now());
 
-        ErrorResponse response = new ErrorResponse(
-                false,
-                exception.getMessage(),
-                null,
-                LocalDateTime.now()
-        );
-
-        return Response
-                .status(Response.Status.NOT_FOUND)
-                .entity(response)
-                .build();
-    }
+                return Response
+                                .status(Response.Status.NOT_FOUND)
+                                .entity(response)
+                                .build();
+        }
 }
