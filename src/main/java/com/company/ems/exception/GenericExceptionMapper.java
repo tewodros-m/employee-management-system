@@ -7,26 +7,23 @@ import jakarta.ws.rs.ext.Provider;
 import java.time.LocalDateTime;
 
 @Provider
-public class GenericExceptionMapper 
-        implements ExceptionMapper<Exception> {
+public class GenericExceptionMapper
+                implements ExceptionMapper<Exception> {
 
+        @Override
+        public Response toResponse(Exception exception) {
 
-    @Override
-    public Response toResponse(Exception exception) {
+                exception.printStackTrace();
 
-        exception.printStackTrace();
+                ErrorResponse response = new ErrorResponse(
+                                false,
+                                "Internal server error",
+                                null,
+                                LocalDateTime.now());
 
-        ErrorResponse response = new ErrorResponse(
-                false,
-                "Internal server error",
-                null,
-                LocalDateTime.now()
-        );
-
-
-        return Response
-                .status(Response.Status.INTERNAL_SERVER_ERROR)
-                .entity(response)
-                .build();
-    }
+                return Response
+                                .status(Response.Status.INTERNAL_SERVER_ERROR)
+                                .entity(response)
+                                .build();
+        }
 }
