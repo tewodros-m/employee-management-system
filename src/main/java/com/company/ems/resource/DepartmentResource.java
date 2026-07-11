@@ -1,5 +1,9 @@
 package com.company.ems.resource;
 
+import java.util.List;
+import java.util.UUID;
+
+import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.department.CreateDepartmentRequest;
 import com.company.ems.dto.department.DepartmentResponse;
 import com.company.ems.service.DepartmentService;
@@ -7,8 +11,10 @@ import com.company.ems.service.DepartmentService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -21,16 +27,30 @@ public class DepartmentResource {
     private final DepartmentService departmentService;
 
     @Inject
-    public DepartmentResource(DepartmentService departmentService){
+    public DepartmentResource(DepartmentService departmentService) {
         this.departmentService = departmentService;
     }
 
     @POST
-    public Response create(@Valid CreateDepartmentRequest request){
+    public Response create(@Valid CreateDepartmentRequest request) {
         DepartmentResponse response = departmentService.create(request);
 
         return Response.status(Status.CREATED).entity(response).build();
     }
 
+    @GET
+    @Path("/{id}")
+    public ApiResponse<DepartmentResponse> getById(
+            @PathParam("id") UUID id) {
 
+        return departmentService.getById(id);
+
+    }
+
+    @GET
+    public ApiResponse<List<DepartmentResponse>> getAll() {
+
+        return departmentService.getAll();
+
+    }
 }

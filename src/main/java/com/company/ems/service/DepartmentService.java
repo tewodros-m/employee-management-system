@@ -1,9 +1,15 @@
 package com.company.ems.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.department.CreateDepartmentRequest;
 import com.company.ems.dto.department.DepartmentResponse;
 import com.company.ems.entity.Department;
 import com.company.ems.exception.ConflictException;
+import com.company.ems.exception.ResourceNotFoundException;
 import com.company.ems.mapper.DepartmentMapper;
 import com.company.ems.repository.DepartmentRepository;
 
@@ -18,15 +24,15 @@ public class DepartmentService {
     private final DepartmentMapper mapper;
 
     @Inject
-    public DepartmentService(DepartmentRepository repository, DepartmentMapper mapper){ 
+    public DepartmentService(DepartmentRepository repository, DepartmentMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;
     }
 
     @Transactional
-    public DepartmentResponse create(CreateDepartmentRequest request){
+    public DepartmentResponse create(CreateDepartmentRequest request) {
 
-        if(repository.findByName(request.name()).isPresent()){
+        if (repository.findByName(request.name()).isPresent()) {
             throw new ConflictException("Department with name '%s' already exists".formatted(request.name()));
         }
 
@@ -34,6 +40,36 @@ public class DepartmentService {
         repository.persist(department);
 
         return mapper.toResponse(department);
+    }
+
+    public ApiResponse<DepartmentResponse> getById(UUID id) {
+
+        Department department = repository
+                .findByIdOptional(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Department not found"));
+
+        return new ApiResponse<>(
+                true,
+                "Department retrieved successfully",
+                mapper.toResponse(department),
+                LocalDateTime.now());
+
+    }
+
+    public ApiResponse<List<DepartmentResponse>> getAll() {
+
+        List<DepartmentResponse> departments = repository.findAll()
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
+
+        return new ApiResponse<>(
+                true,
+                "Departments retrieved successfully",
+                departments,
+                LocalDateTime.now());
+
     }
 
 }
