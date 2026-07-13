@@ -1,12 +1,21 @@
 package com.company.ems.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+import com.company.ems.dto.common.ApiResponse;
+import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.position.CreatePositionRequest;
 import com.company.ems.dto.position.PositionResponse;
 import com.company.ems.entity.Position;
 import com.company.ems.exception.ConflictException;
+import com.company.ems.exception.ResourceNotFoundException;
 import com.company.ems.mapper.PositionMapper;
 import com.company.ems.repository.PositionRepository;
 
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
+import io.quarkus.panache.common.Page;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -34,6 +43,42 @@ public class PositionService {
         repository.persist(position);
 
         return mapper.toResponse(position);
+    }
+
+    public ApiResponse<PositionResponse> getById(UUID id) {
+        Position position = repository
+                .findByIdOptional(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Position not found"));
+
+        return new ApiResponse<>(
+                true,
+                "Position retrieved successfully",
+                mapper.toResponse(position),
+                LocalDateTime.now());
+    }
+
+    public ApiResponse<PageResponse<PositionResponse>> getAll(int page, int size, String search) {
+
+        PanacheQuery<Position> query = repository.search(search);
+
+        query.page(Page.of(page, size));
+
+        List<PositionResponse> positions = query.list().stream().map(mapper::toResponse).toList();
+
+        PageResponse<PositionResponse> pageResponse = new PageResponse<>(
+                positions,
+                page,
+                size,
+                query.count(),
+                query.pageCount(),
+                page == 0,
+                page + 1 >= query.pageCount());
+
+        return new ApiResponse<>(
+                true,
+                "Positions retrieved successfully",
+                pageResponse,
+                LocalDateTime.now());
     }
 
 }

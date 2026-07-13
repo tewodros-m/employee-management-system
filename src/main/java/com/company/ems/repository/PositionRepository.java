@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.company.ems.entity.Position;
 
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -13,5 +14,13 @@ public class PositionRepository implements PanacheRepositoryBase<Position, UUID>
     public Optional<Position> findByTitle(String title) {
         return find("title", title)
                 .firstResultOptional();
+    }
+
+    public PanacheQuery<Position> search(String search) {
+        if (search == null || search.isBlank()) {
+            return findAll();
+        }
+
+        return find("LOWER(title) LIKE LOWER(?1)", "%" + search.trim() + "%");
     }
 }
