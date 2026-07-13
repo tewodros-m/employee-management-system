@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.company.ems.dto.common.ApiResponse;
+import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.department.CreateDepartmentRequest;
 import com.company.ems.dto.department.DepartmentResponse;
 import com.company.ems.dto.department.UpdateDepartmentRequest;
@@ -14,6 +15,8 @@ import com.company.ems.exception.ResourceNotFoundException;
 import com.company.ems.mapper.DepartmentMapper;
 import com.company.ems.repository.DepartmentRepository;
 
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
+import io.quarkus.panache.common.Page;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -59,19 +62,46 @@ public class DepartmentService {
 
         }
 
-        public ApiResponse<List<DepartmentResponse>> getAll() {
+        // public ApiResponse<List<DepartmentResponse>> getAll() {
 
-                List<DepartmentResponse> departments = repository.findAll()
+        // List<DepartmentResponse> departments = repository.findAll()
+        // .stream()
+        // .map(mapper::toResponse)
+        // .toList();
+
+        // return new ApiResponse<>(
+        // true,
+        // "Departments retrieved successfully",
+        // departments,
+        // LocalDateTime.now());
+
+        // }
+
+        public ApiResponse<PageResponse<DepartmentResponse>> getAll(int page, int size) {
+                PanacheQuery<Department> query = repository.findAll();
+                query.page(Page.of(page, size));
+
+                List<DepartmentResponse> departments = query.list()
                                 .stream()
                                 .map(mapper::toResponse)
                                 .toList();
 
+                PageResponse<DepartmentResponse> pageResponse = new PageResponse<>(
+                                departments,
+                                page,
+                                size,
+                                query.count(),
+                                query.pageCount(),
+                                page == 0,
+                                page + 1 >= query.pageCount());
+
                 return new ApiResponse<>(
                                 true,
-                                "Departments retrieved successfully",
-                                departments,
-                                LocalDateTime.now());
+                                "Departments fetched successfully",
+                                pageResponse,
+                                LocalDateTime.now()
 
+                );
         }
 
         @Transactional
