@@ -12,6 +12,7 @@ import com.company.ems.service.DepartmentService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -60,6 +61,12 @@ public class DepartmentResource {
     @Path("/{id}")
     public ApiResponse<DepartmentResponse> update(@PathParam("id") UUID id, @Valid UpdateDepartmentRequest request) {
         return departmentService.update(id, request);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public ApiResponse<Void> delete(@PathParam("id") UUID id) {
+        return departmentService.delete(id);
     }
 
 }

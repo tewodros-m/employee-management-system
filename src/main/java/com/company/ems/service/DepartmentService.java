@@ -103,4 +103,18 @@ public class DepartmentService {
                                 LocalDateTime.now());
         }
 
+        @Transactional
+        public ApiResponse<Void> delete(UUID id) {
+                Department department = repository.findByIdOptional(id)
+                                .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
+
+                repository.delete(department);
+                return new ApiResponse<>(
+                                true,
+                                "Department deleted successfully",
+                                null,
+                                LocalDateTime.now());
+
+        }
+
 }
