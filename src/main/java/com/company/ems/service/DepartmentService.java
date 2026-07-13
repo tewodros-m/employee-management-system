@@ -77,8 +77,9 @@ public class DepartmentService {
 
         // }
 
-        public ApiResponse<PageResponse<DepartmentResponse>> getAll(int page, int size) {
-                PanacheQuery<Department> query = repository.findAll();
+        public ApiResponse<PageResponse<DepartmentResponse>> getAll(int page, int size, String search) {
+                PanacheQuery<Department> query = repository.search(search);
+
                 query.page(Page.of(page, size));
 
                 List<DepartmentResponse> departments = query.list()

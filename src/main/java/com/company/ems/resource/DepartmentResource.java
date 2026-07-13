@@ -63,9 +63,10 @@ public class DepartmentResource {
     @GET
     public ApiResponse<PageResponse<DepartmentResponse>> getAll(
             @DefaultValue("0") @QueryParam("page") int page,
-            @DefaultValue("10") @QueryParam("size") int size) {
+            @DefaultValue("10") @QueryParam("size") int size,
+            @QueryParam("search") String search) {
 
-        return departmentService.getAll(page, size);
+        return departmentService.getAll(page, size, search);
 
     }
 
