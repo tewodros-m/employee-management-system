@@ -8,6 +8,7 @@ import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.position.CreatePositionRequest;
 import com.company.ems.dto.position.PositionResponse;
+import com.company.ems.dto.position.UpdatePositionRequest;
 import com.company.ems.entity.Position;
 import com.company.ems.exception.ConflictException;
 import com.company.ems.exception.ResourceNotFoundException;
@@ -78,6 +79,48 @@ public class PositionService {
                 true,
                 "Positions retrieved successfully",
                 pageResponse,
+                LocalDateTime.now());
+    }
+
+    @Transactional
+    public ApiResponse<PositionResponse> update(
+            UUID id,
+            UpdatePositionRequest request) {
+
+        Position position = repository
+                .findByIdOptional(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Position not found"));
+
+        repository.findByTitle(request.title())
+                .ifPresent(existing -> {
+                    if (!existing.getId().equals(id)) {
+                        throw new ConflictException(
+                                "Position with title '%s' already exists".formatted(request.title()));
+                    }
+                });
+
+        position.update(request.title(), request.description());
+
+        return new ApiResponse<>(
+                true,
+                "Position updated successfully",
+                mapper.toResponse(position),
+                LocalDateTime.now());
+    }
+
+    @Transactional
+    public ApiResponse<Void> delete(UUID id) {
+
+        Position position = repository
+                .findByIdOptional(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Position not found"));
+
+        repository.delete(position);
+
+        return new ApiResponse<>(
+                true,
+                "Position deleted successfully",
+                null,
                 LocalDateTime.now());
     }
 

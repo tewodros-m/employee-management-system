@@ -9,14 +9,17 @@ import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.position.CreatePositionRequest;
 import com.company.ems.dto.position.PositionResponse;
+import com.company.ems.dto.position.UpdatePositionRequest;
 import com.company.ems.service.PositionService;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -64,4 +67,27 @@ public class PositionResource {
             @QueryParam("search") String search) {
         return positionService.getAll(page, size, search);
     }
+
+    @PUT
+    @Path("/{id}")
+    @Operation(summary = "Update position by ID", description = "Updates a position by its unique identifier.")
+    @APIResponse(responseCode = "200", description = "Position updated successfully")
+    @APIResponse(responseCode = "404", description = "Position not found")
+    @APIResponse(responseCode = "400", description = "Bad request - validation failed")
+    @APIResponse(responseCode = "409", description = "Position with the same title already exists")
+    public ApiResponse<PositionResponse> update(
+            @PathParam("id") UUID id,
+            @Valid UpdatePositionRequest request) {
+        return positionService.update(id, request);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Operation(summary = "Delete position by ID", description = "Deletes a position by its unique identifier.")
+    @APIResponse(responseCode = "200", description = "Position deleted successfully")
+    @APIResponse(responseCode = "404", description = "Position not found")
+    public ApiResponse<Void> delete(@PathParam("id") UUID id) {
+        return positionService.delete(id);
+    }
+
 }
