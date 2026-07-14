@@ -1,14 +1,27 @@
 package com.company.ems.resource;
 
+import java.util.UUID;
+
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+
+import com.company.ems.dto.common.ApiResponse;
+import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.employee.CreateEmployeeRequest;
+import com.company.ems.dto.employee.EmployeeResponse;
 import com.company.ems.service.EmployeeService;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
@@ -26,11 +39,41 @@ public class EmployeeResource {
     }
 
     @POST
+    @Operation(summary = "Create a new employee", description = "Creates a new employee with the provided details.")
+    @APIResponse(responseCode = "201", description = "Employee created successfully")
+    @APIResponse(responseCode = "400", description = "Invalid request data")
+    @APIResponse(responseCode = "409", description = "Employee with the same email or employee number already exists")
+    @APIResponse(responseCode = "404", description = "Department, position or manager not found")
     public Response create(@Valid CreateEmployeeRequest request) {
         return Response
                 .status(Status.CREATED)
                 .entity(employeeService.create(request))
                 .build();
+    }
+
+    @GET
+    @Path("/{id}")
+    @Operation(summary = "Get employee by ID", description = "Retrieves the details of an employee by their ID.")
+    @APIResponse(responseCode = "200", description = "Employee retrieved successfully")
+    @APIResponse(responseCode = "404", description = "Employee not found")
+    public ApiResponse<EmployeeResponse> getById(
+            @Parameter(description = "Employee UUID") @PathParam("id") UUID id) {
+
+        return employeeService.getById(id);
+    }
+
+    @GET
+    @Operation(summary = "Get all employees", description = "Get all paginated employees.")
+    @APIResponse(responseCode = "200", description = "Employees retrieved successfully")
+    @APIResponse(responseCode = "404", description = "Employees not found")
+    public ApiResponse<PageResponse<EmployeeResponse>> getAll(
+            @QueryParam("page") @DefaultValue("0") int page,
+
+            @DefaultValue("10") @QueryParam("size") int size,
+
+            @QueryParam("search") String search) {
+
+        return employeeService.getAll(page, size, search);
     }
 
 }

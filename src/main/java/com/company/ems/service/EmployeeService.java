@@ -1,8 +1,11 @@
 package com.company.ems.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 
 import com.company.ems.dto.common.ApiResponse;
+import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.employee.CreateEmployeeRequest;
 import com.company.ems.dto.employee.EmployeeResponse;
 import com.company.ems.entity.Department;
@@ -15,6 +18,8 @@ import com.company.ems.repository.DepartmentRepository;
 import com.company.ems.repository.EmployeeRepository;
 import com.company.ems.repository.PositionRepository;
 
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
+import io.quarkus.panache.common.Page;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -89,4 +94,47 @@ public class EmployeeService {
                                 LocalDateTime.now());
         }
 
+        @Transactional
+        public ApiResponse<EmployeeResponse> getById(UUID id) {
+
+                Employee employee = employeeRepository.getEmployee(id);
+
+                return new ApiResponse<>(
+                                true,
+                                "Employee retrieved successfully",
+                                employeeMapper.toResponse(employee),
+                                LocalDateTime.now());
+
+        }
+
+        @Transactional
+        public ApiResponse<PageResponse<EmployeeResponse>> getAll(int page, int size, String search) {
+
+                if (size > 100) {
+                        size = 100;
+                }
+
+                PanacheQuery<Employee> query = employeeRepository.search(search);
+
+                query.page(Page.of(page, size));
+
+                List<EmployeeResponse> employeeResponses = query.list().stream().map(employeeMapper::toResponse)
+                                .toList();
+
+                PageResponse<EmployeeResponse> pageResponse = new PageResponse<>(
+                                employeeResponses,
+                                page,
+                                size,
+                                query.count(),
+                                query.pageCount(),
+                                page == 0,
+                                page + 1 >= query.pageCount());
+
+                return new ApiResponse<>(
+                                true,
+                                "Employees retrieved successfully",
+                                pageResponse,
+                                LocalDateTime.now());
+
+        }
 }
