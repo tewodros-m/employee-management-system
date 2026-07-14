@@ -8,6 +8,7 @@ import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.employee.CreateEmployeeRequest;
 import com.company.ems.dto.employee.EmployeeResponse;
+import com.company.ems.dto.employee.UpdateEmployeeRequest;
 import com.company.ems.entity.Department;
 import com.company.ems.entity.Employee;
 import com.company.ems.entity.Position;
@@ -137,4 +138,54 @@ public class EmployeeService {
                                 LocalDateTime.now());
 
         }
+
+        @Transactional
+        public ApiResponse<EmployeeResponse> update(UUID id, UpdateEmployeeRequest request) {
+
+                Employee employee = employeeRepository.getEmployee(id);
+                String email = request.email() == null ? null : request.email().toLowerCase();
+
+                if (email != null) {
+                        employeeRepository.findByEmail(email)
+                                        .ifPresent(existing -> {
+                                                if (!existing.getId().equals(id))
+                                                        throw new ConflictException(
+                                                                        "Employee with email '%s' already exists"
+                                                                                        .formatted(email));
+                                        });
+                }
+
+                Department department = departmentRepository.getDepartment(request.departmentId());
+
+                Position position = positionRepository.getPosition(request.positionId());
+
+                Employee manager = null;
+
+                if (request.managerId() != null) {
+                        if (id == request.managerId()) {
+                                throw new ConflictException("Employee cannot be their own manager");
+                        }
+
+                        manager = employeeRepository.getEmployee(request.managerId());
+                }
+
+                employee.update(
+                                request.firstName(),
+                                request.lastName(),
+                                request.email(),
+                                request.phone(),
+                                request.gender(),
+                                request.dateOfBirth(),
+                                request.salary(),
+                                department,
+                                position,
+                                manager);
+
+                return new ApiResponse<>(
+                                true,
+                                "Employee updated successfully",
+                                employeeMapper.toResponse(employee),
+                                LocalDateTime.now());
+        }
+
 }

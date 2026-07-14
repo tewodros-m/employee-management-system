@@ -147,4 +147,27 @@ public class Employee extends BaseEntity {
         return manager;
     }
 
+    public void update(
+            String firstName,
+            String lastName,
+            String email,
+            String phone,
+            Gender gender,
+            LocalDate dateOfBirth,
+            BigDecimal salary,
+            Department department,
+            Position position,
+            Employee manager) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.phone = phone;
+        this.gender = gender;
+        this.dateOfBirth = dateOfBirth;
+        this.salary = salary;
+        this.department = department;
+        this.position = position;
+        this.manager = manager;
+    }
+
 }

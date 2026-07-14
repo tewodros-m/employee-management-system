@@ -10,6 +10,7 @@ import com.company.ems.dto.common.ApiResponse;
 import com.company.ems.dto.common.PageResponse;
 import com.company.ems.dto.employee.CreateEmployeeRequest;
 import com.company.ems.dto.employee.EmployeeResponse;
+import com.company.ems.dto.employee.UpdateEmployeeRequest;
 import com.company.ems.service.EmployeeService;
 
 import jakarta.inject.Inject;
@@ -18,6 +19,7 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -74,6 +76,16 @@ public class EmployeeResource {
             @QueryParam("search") String search) {
 
         return employeeService.getAll(page, size, search);
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Operation(summary = "Update employee by ID", description = "Update employee details by their ID.")
+    @APIResponse(responseCode = "200", description = "Employee updated successfully")
+    @APIResponse(responseCode = "400", description = "Invalid request data")
+    @APIResponse(responseCode = "404", description = "Employee, department, position or manager not found")
+    public ApiResponse<EmployeeResponse> update(@PathParam("id") UUID id, @Valid UpdateEmployeeRequest request) {
+        return employeeService.update(id, request);
     }
 
 }
