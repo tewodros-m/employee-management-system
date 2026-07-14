@@ -1,6 +1,5 @@
 package com.company.ems.resource;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -47,9 +46,10 @@ public class DepartmentResource {
     @APIResponse(responseCode = "409", description = "Department with the same name already exists")
     @APIResponse(responseCode = "400", description = "Bad request - validation failed")
     public Response create(@Valid CreateDepartmentRequest request) {
-        DepartmentResponse response = departmentService.create(request);
-
-        return Response.status(Status.CREATED).entity(response).build();
+        return Response
+                .status(Status.CREATED)
+                .entity(departmentService.create(request))
+                .build();
     }
 
     @GET

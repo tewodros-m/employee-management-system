@@ -25,7 +25,7 @@ public class DepartmentRepository
             return findAll();
         }
 
-        return find("LOWER(name) LIKE LOWER(?1)", "%" + search.trim() + "%");
+        return find("LOWER(name) LIKE ?1", "%" + search.trim() + "%");
     }
 
 }

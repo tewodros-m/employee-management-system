@@ -34,7 +34,7 @@ public class PositionService {
     }
 
     @Transactional
-    public PositionResponse create(CreatePositionRequest request) {
+    public ApiResponse<PositionResponse> create(CreatePositionRequest request) {
 
         if (repository.findByTitle(request.title()).isPresent()) {
             throw new ConflictException("Position with title '%s' already exists".formatted(request.title()));
@@ -43,7 +43,11 @@ public class PositionService {
         Position position = new Position(request.title(), request.description());
         repository.persist(position);
 
-        return mapper.toResponse(position);
+        return new ApiResponse<>(
+                true,
+                "Position created successfully",
+                mapper.toResponse(position),
+                LocalDateTime.now());
     }
 
     public ApiResponse<PositionResponse> getById(UUID id) {

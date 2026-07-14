@@ -34,7 +34,7 @@ public class DepartmentService {
         }
 
         @Transactional
-        public DepartmentResponse create(CreateDepartmentRequest request) {
+        public ApiResponse<DepartmentResponse> create(CreateDepartmentRequest request) {
 
                 if (repository.findByName(request.name()).isPresent()) {
                         throw new ConflictException(
@@ -44,7 +44,11 @@ public class DepartmentService {
                 Department department = new Department(request.name(), request.description());
                 repository.persist(department);
 
-                return mapper.toResponse(department);
+                return new ApiResponse<>(
+                                true,
+                                "Department created successfully",
+                                mapper.toResponse(department),
+                                LocalDateTime.now());
         }
 
         public ApiResponse<DepartmentResponse> getById(UUID id) {

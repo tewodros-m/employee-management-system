@@ -45,8 +45,10 @@ public class PositionResource {
     @APIResponse(responseCode = "409", description = "Position with the same title already exists")
     @APIResponse(responseCode = "400", description = "Bad request - validation failed")
     public Response create(@Valid CreatePositionRequest request) {
-        PositionResponse response = positionService.create(request);
-        return Response.status(Status.CREATED).entity(response).build();
+        return Response
+                .status(Status.CREATED)
+                .entity(positionService.create(request))
+                .build();
     }
 
     @GET

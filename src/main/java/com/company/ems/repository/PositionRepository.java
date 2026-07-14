@@ -21,6 +21,6 @@ public class PositionRepository implements PanacheRepositoryBase<Position, UUID>
             return findAll();
         }
 
-        return find("LOWER(title) LIKE LOWER(?1)", "%" + search.trim() + "%");
+        return find("LOWER(title) LIKE ?1", "%" + search.trim() + "%");
     }
 }
