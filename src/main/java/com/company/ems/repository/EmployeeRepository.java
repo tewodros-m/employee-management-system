@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.company.ems.entity.Employee;
+import com.company.ems.exception.ResourceNotFoundException;
 
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
@@ -35,4 +36,9 @@ public class EmployeeRepository implements PanacheRepositoryBase<Employee, UUID>
                 OR LOWER(phone) LIKE ?1
                 """, keyword);
     }
+
+    public Employee getEmployee(UUID id) {
+        return findByIdOptional(id).orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+    }
+
 }

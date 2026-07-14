@@ -10,7 +10,6 @@ import com.company.ems.entity.Employee;
 import com.company.ems.entity.Position;
 import com.company.ems.enums.EmployeeStatus;
 import com.company.ems.exception.ConflictException;
-import com.company.ems.exception.ResourceNotFoundException;
 import com.company.ems.mapper.EmployeeMapper;
 import com.company.ems.repository.DepartmentRepository;
 import com.company.ems.repository.EmployeeRepository;
@@ -43,36 +42,31 @@ public class EmployeeService {
         @Transactional
         public ApiResponse<EmployeeResponse> create(CreateEmployeeRequest request) {
 
-                String email = request.email().toLowerCase();
+                String email = request.email() == null ? null : request.email().toLowerCase();
+                String employeeNumber = request.employeeNumber().toUpperCase();
 
                 if (employeeRepository.findByEmail(email).isPresent()) {
                         throw new ConflictException(
                                         "Employee with email '%s' already exists".formatted(email));
                 }
 
-                if (employeeRepository.findByEmployeeNumber(request.employeeNumber()).isPresent()) {
+                if (employeeRepository.findByEmployeeNumber(employeeNumber).isPresent()) {
                         throw new ConflictException(
                                         "Employee with employee number '%s' already exists"
-                                                        .formatted(request.employeeNumber()));
+                                                        .formatted(employeeNumber));
                 }
 
-                Department department = departmentRepository
-                                .findByIdOptional(request.departmentId())
-                                .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
+                Department department = departmentRepository.getDepartment(request.departmentId());
 
-                Position position = positionRepository
-                                .findByIdOptional(request.positionId())
-                                .orElseThrow(() -> new ResourceNotFoundException("Position not found"));
+                Position position = positionRepository.getPosition(request.positionId());
 
                 Employee manager = null;
                 if (request.managerId() != null) {
-                        manager = employeeRepository
-                                        .findByIdOptional(request.managerId())
-                                        .orElseThrow(() -> new ResourceNotFoundException("Manager not found"));
+                        manager = employeeRepository.getEmployee(request.managerId());
                 }
 
                 Employee employee = new Employee(
-                                request.employeeNumber().toUpperCase(),
+                                employeeNumber,
                                 request.firstName(),
                                 request.lastName(),
                                 email,
