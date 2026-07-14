@@ -66,4 +66,85 @@ public class Employee extends BaseEntity {
     protected Employee() {
     }
 
+    public Employee(
+            String employeeNumber,
+            String firstName,
+            String lastName,
+            String email,
+            String phone,
+            Gender gender,
+            LocalDate dateOfBirth,
+            LocalDate hireDate,
+            EmployeeStatus status,
+            BigDecimal salary,
+            Department department,
+            Position position,
+            Employee manager) {
+        this.employeeNumber = employeeNumber;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.phone = phone;
+        this.gender = gender;
+        this.dateOfBirth = dateOfBirth;
+        this.hireDate = hireDate;
+        this.status = status;
+        this.salary = salary;
+        this.department = department;
+        this.position = position;
+        this.manager = manager;
+    }
+
+    public String getEmployeeNumber() {
+        return employeeNumber;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public Gender getGender() {
+        return gender;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public LocalDate getHireDate() {
+        return hireDate;
+    }
+
+    public EmployeeStatus getStatus() {
+        return status;
+    }
+
+    public BigDecimal getSalary() {
+        return salary;
+    }
+
+    public Department getDepartment() {
+        return department;
+    }
+
+    public Position getPosition() {
+        return position;
+    }
+
+    public Employee getManager() {
+        return manager;
+    }
+
 }
