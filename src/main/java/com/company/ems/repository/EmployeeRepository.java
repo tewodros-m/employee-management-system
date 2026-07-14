@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.company.ems.entity.Employee;
+import com.company.ems.enums.EmployeeStatus;
 import com.company.ems.exception.ResourceNotFoundException;
 
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
@@ -23,7 +24,7 @@ public class EmployeeRepository implements PanacheRepositoryBase<Employee, UUID>
 
     public PanacheQuery<Employee> search(String search) {
         if (search == null || search.isBlank()) {
-            return findAll();
+            return find("status", EmployeeStatus.ACTIVE);
         }
 
         String keyword = "%" + search.trim().toLowerCase() + "%";
@@ -34,7 +35,7 @@ public class EmployeeRepository implements PanacheRepositoryBase<Employee, UUID>
                 OR LOWER(email) LIKE ?1
                 OR LOWER(employeeNumber) LIKE ?1
                 OR LOWER(phone) LIKE ?1
-                """, keyword);
+                """, keyword, EmployeeStatus.ACTIVE);
     }
 
     public Employee getEmployee(UUID id) {

@@ -170,4 +170,12 @@ public class Employee extends BaseEntity {
         this.manager = manager;
     }
 
+    public void deactivate() {
+        this.status = EmployeeStatus.INACTIVE;
+    }
+
+    public void activate() {
+        this.status = EmployeeStatus.ACTIVE;
+    }
+
 }

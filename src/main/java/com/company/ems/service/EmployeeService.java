@@ -188,4 +188,36 @@ public class EmployeeService {
                                 LocalDateTime.now());
         }
 
+        @Transactional
+        public ApiResponse<Void> delete(UUID id) {
+
+                Employee employee = employeeRepository.getEmployee(id);
+
+                if (employee.getStatus() == EmployeeStatus.INACTIVE) {
+                        throw new ConflictException("Employee is already inactive");
+                }
+
+                employee.deactivate();
+                return new ApiResponse<>(
+                                true,
+                                "Employee deactivated successfully",
+                                null,
+                                LocalDateTime.now());
+        }
+
+        @Transactional
+        public ApiResponse<Void> activate(UUID id) {
+                Employee employee = employeeRepository.getEmployee(id);
+
+                if (employee.getStatus() == EmployeeStatus.ACTIVE) {
+                        throw new ConflictException("Employee is already active");
+                }
+
+                employee.activate();
+                return new ApiResponse<>(
+                                true,
+                                "Employee activated successfully",
+                                null,
+                                LocalDateTime.now());
+        }
 }

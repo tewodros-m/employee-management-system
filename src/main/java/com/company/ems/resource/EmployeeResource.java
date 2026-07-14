@@ -16,8 +16,10 @@ import com.company.ems.service.EmployeeService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -88,4 +90,21 @@ public class EmployeeResource {
         return employeeService.update(id, request);
     }
 
+    @DELETE
+    @Path("/{id}")
+    @Operation(summary = "Deactivate employee by ID", description = "Mark an employee as inactive by their ID.")
+    @APIResponse(responseCode = "200", description = "Employee deactivated successfully")
+    @APIResponse(responseCode = "404", description = "Employee not found")
+    public ApiResponse<Void> delete(@PathParam("id") UUID id) {
+        return employeeService.delete(id);
+    }
+
+    @PATCH
+    @Path("/{id}/activate")
+    @Operation(summary = "Activate employee by ID", description = "Activate an inactive employee by their ID.")
+    @APIResponse(responseCode = "200", description = "Employee activated successfully")
+    @APIResponse(responseCode = "404", description = "Employee not found")
+    public ApiResponse<Void> activate(@PathParam("id") UUID id) {
+        return employeeService.activate(id);
+    }
 }
