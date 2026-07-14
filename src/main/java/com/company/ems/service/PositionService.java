@@ -24,51 +24,51 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class PositionService {
 
-    private final PositionRepository repository;
-    private final PositionMapper mapper;
+    private final PositionRepository positionRepository;
+    private final PositionMapper positionMapper;
 
     @Inject
     public PositionService(PositionRepository repository, PositionMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
+        this.positionRepository = repository;
+        this.positionMapper = mapper;
     }
 
     @Transactional
     public ApiResponse<PositionResponse> create(CreatePositionRequest request) {
 
-        if (repository.findByTitle(request.title()).isPresent()) {
+        if (positionRepository.findByTitle(request.title()).isPresent()) {
             throw new ConflictException("Position with title '%s' already exists".formatted(request.title()));
         }
 
         Position position = new Position(request.title(), request.description());
-        repository.persist(position);
+        positionRepository.persist(position);
 
         return new ApiResponse<>(
                 true,
                 "Position created successfully",
-                mapper.toResponse(position),
+                positionMapper.toResponse(position),
                 LocalDateTime.now());
     }
 
     public ApiResponse<PositionResponse> getById(UUID id) {
-        Position position = repository
+        Position position = positionRepository
                 .findByIdOptional(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Position not found"));
 
         return new ApiResponse<>(
                 true,
                 "Position retrieved successfully",
-                mapper.toResponse(position),
+                positionMapper.toResponse(position),
                 LocalDateTime.now());
     }
 
     public ApiResponse<PageResponse<PositionResponse>> getAll(int page, int size, String search) {
 
-        PanacheQuery<Position> query = repository.search(search);
+        PanacheQuery<Position> query = positionRepository.search(search);
 
         query.page(Page.of(page, size));
 
-        List<PositionResponse> positions = query.list().stream().map(mapper::toResponse).toList();
+        List<PositionResponse> positions = query.list().stream().map(positionMapper::toResponse).toList();
 
         PageResponse<PositionResponse> pageResponse = new PageResponse<>(
                 positions,
@@ -91,11 +91,11 @@ public class PositionService {
             UUID id,
             UpdatePositionRequest request) {
 
-        Position position = repository
+        Position position = positionRepository
                 .findByIdOptional(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Position not found"));
 
-        repository.findByTitle(request.title())
+        positionRepository.findByTitle(request.title())
                 .ifPresent(existing -> {
                     if (!existing.getId().equals(id)) {
                         throw new ConflictException(
@@ -108,18 +108,18 @@ public class PositionService {
         return new ApiResponse<>(
                 true,
                 "Position updated successfully",
-                mapper.toResponse(position),
+                positionMapper.toResponse(position),
                 LocalDateTime.now());
     }
 
     @Transactional
     public ApiResponse<Void> delete(UUID id) {
 
-        Position position = repository
+        Position position = positionRepository
                 .findByIdOptional(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Position not found"));
 
-        repository.delete(position);
+        positionRepository.delete(position);
 
         return new ApiResponse<>(
                 true,

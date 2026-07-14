@@ -24,36 +24,36 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class DepartmentService {
 
-        private final DepartmentRepository repository;
-        private final DepartmentMapper mapper;
+        private final DepartmentRepository departmentRepository;
+        private final DepartmentMapper departmentMapper;
 
         @Inject
         public DepartmentService(DepartmentRepository repository, DepartmentMapper mapper) {
-                this.repository = repository;
-                this.mapper = mapper;
+                this.departmentRepository = repository;
+                this.departmentMapper = mapper;
         }
 
         @Transactional
         public ApiResponse<DepartmentResponse> create(CreateDepartmentRequest request) {
 
-                if (repository.findByName(request.name()).isPresent()) {
+                if (departmentRepository.findByName(request.name()).isPresent()) {
                         throw new ConflictException(
                                         "Department with name '%s' already exists".formatted(request.name()));
                 }
 
                 Department department = new Department(request.name(), request.description());
-                repository.persist(department);
+                departmentRepository.persist(department);
 
                 return new ApiResponse<>(
                                 true,
                                 "Department created successfully",
-                                mapper.toResponse(department),
+                                departmentMapper.toResponse(department),
                                 LocalDateTime.now());
         }
 
         public ApiResponse<DepartmentResponse> getById(UUID id) {
 
-                Department department = repository
+                Department department = departmentRepository
                                 .findByIdOptional(id)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Department not found"));
@@ -61,7 +61,7 @@ public class DepartmentService {
                 return new ApiResponse<>(
                                 true,
                                 "Department retrieved successfully",
-                                mapper.toResponse(department),
+                                departmentMapper.toResponse(department),
                                 LocalDateTime.now());
 
         }
@@ -82,13 +82,13 @@ public class DepartmentService {
         // }
 
         public ApiResponse<PageResponse<DepartmentResponse>> getAll(int page, int size, String search) {
-                PanacheQuery<Department> query = repository.search(search);
+                PanacheQuery<Department> query = departmentRepository.search(search);
 
                 query.page(Page.of(page, size));
 
                 List<DepartmentResponse> departments = query.list()
                                 .stream()
-                                .map(mapper::toResponse)
+                                .map(departmentMapper::toResponse)
                                 .toList();
 
                 PageResponse<DepartmentResponse> pageResponse = new PageResponse<>(
@@ -114,11 +114,11 @@ public class DepartmentService {
                         UUID id,
                         UpdateDepartmentRequest request) {
 
-                Department department = repository
+                Department department = departmentRepository
                                 .findByIdOptional(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
 
-                repository.findByName(request.name())
+                departmentRepository.findByName(request.name())
                                 .ifPresent(existing -> {
                                         if (!existing.getId().equals(id)) {
                                                 throw new ConflictException(
@@ -134,16 +134,16 @@ public class DepartmentService {
                 return new ApiResponse<>(
                                 true,
                                 "Department updated successfully",
-                                mapper.toResponse(department),
+                                departmentMapper.toResponse(department),
                                 LocalDateTime.now());
         }
 
         @Transactional
         public ApiResponse<Void> delete(UUID id) {
-                Department department = repository.findByIdOptional(id)
+                Department department = departmentRepository.findByIdOptional(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
 
-                repository.delete(department);
+                departmentRepository.delete(department);
                 return new ApiResponse<>(
                                 true,
                                 "Department deleted successfully",
